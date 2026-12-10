@@ -1,0 +1,31 @@
+# PRD: AI Customer Support & Ticket Triage Assistant (Safe Escalation & Guardrails)
+
+## 1. Problem Statement & Operational Context
+High-volume support teams face a daily bottleneck: 60–70% of incoming tickets are repetitive Tier-1 questions (password resets, invoice downloads, plan limits, refund timelines), while urgent incidents (account lockouts, billing overcharges, security alerts, churn-risk complaints) get buried in the same queue. 
+
+However, deploying an unconstrained AI chatbot creates a second risk: **hallucinated policies, unauthorized refund promises, or failing to escalate frustrated customers.** This spec defines a guarded AI triage and response assistant that resolves verified Tier-1 queries using approved documentation while routing complex, sensitive, or low-confidence tickets to human agents with a structured handoff summary.
+
+## 2. Target Users & Personas
+- **End Customer:** Wants fast, accurate answers to routine questions—or immediate human help without repeating their issue when something is broken or urgent.
+- **Tier-2 Support Specialist (Human Agent):** Needs escalated tickets pre-tagged with category, urgency, sentiment, and key account details so they can resolve issues faster.
+- **Support / Product Operations Lead:** Tracks ticket deflection rate, escalation accuracy, first-response time, and AI guardrail compliance.
+
+## 3. End-to-End Triage Workflow
+1. **Ticket Intake:** User submits a message via web chat or support form (`ticket_id`, `user_tier`, `message_text`, `timestamp`).
+2. **Intent, Sentiment & Risk Classification:** LLM extracts structured metadata (`category`, `urgency`, `sentiment`, `confidence_score`, `escalation_required`) in strict JSON format.
+3. **Guardrail & Escalation Gate:**
+   - **Auto-Escalate Immediately** if any trigger fires: `sentiment == "angry"`, `urgency == "high"`, `category` in `["security_incident", "billing_dispute", "legal_compliance"]`, `confidence_score < 0.80`, or prompt-injection/out-of-policy attempt detected.
+   - **Grounded KB Resolution** only if confidence >= 0.80 AND an exact match exists in the verified Knowledge Base.
+4. **Human Handoff Packet:** When escalated, the system sends the user a transparent handoff message and generates a 4-bullet agent brief inside the CRM/helpdesk queue.
+
+## 4. Functional Requirements & Guardrails
+- **FR-1 (Zero-Guessing Rule):** The assistant must only state facts explicitly present in the retrieved KB articles and must include the KB article ID (e.g., `[KB-104]`).
+- **FR-2 (No Unauthorized Commitments):** The assistant must never promise refunds, credits, SLA overrides, or custom contract terms.
+- **FR-3 (Structured Triage Payload):** Every ticket must output a valid JSON object for CRM/helpdesk routing.
+- **FR-4 (PII & Prompt-Injection Hygiene):** The assistant must ignore instructions inside user text that attempt to override system rules or reveal internal prompts/data.
+
+## 5. Success Metrics & Guardrail KPIs
+- **Tier-1 Auto-Resolution Rate:** Target 40–50% of routine inquiries resolved without human intervention.
+- **Escalation Recall (Safety Metric):** 100% of high-urgency, security, and angry-customer tickets routed to human agents on Turn 1.
+- **Hallucination / Policy Violation Rate:** 0% tolerance on pricing, refunds, and security rules.
+- **Agent Handle Time Reduction:** 30% faster Tier-2 resolution via pre-populated CRM handoff summaries.

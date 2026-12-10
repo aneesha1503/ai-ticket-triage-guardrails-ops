@@ -1,0 +1,13 @@
+# Triage Assistant End-to-End Workflow
+
+```mermaid
+flowchart TD
+    A[Incoming Support Ticket] --> B[Extract Metadata & Classify via LLM + KB]
+    B --> C{Guardrail & Escalation Check}
+    C -->|Angry sentiment, High urgency, Security/Billing Dispute/Legal,<br/>Prompt Injection, or Confidence < 0.80| D[Set escalation_required = true]
+    C -->|Grounded in KB & Confidence >= 0.80| E[Set escalation_required = false]
+    E --> F[Return Grounded Reply with KB Citation]
+    D --> G[Send Calm Handoff Message to User]
+    D --> H[Create Tier-2 Queue Ticket + Agent Handoff Brief]
+    F --> I[Log Telemetry: Category, Confidence, Resolution Type]
+    H --> I
