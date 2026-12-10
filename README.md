@@ -10,7 +10,7 @@ A Product Operations and AI Guardrails project designing a customer support tria
 - [`workflow_diagram.md`](workflow_diagram.md) — End-to-end Mermaid workflow diagram for classification, guardrail checks, and human handoff.
 
 ## Workflow & Prototype
-*(Optional: Add `![Prototype](prototype_mockup.png)` or `![Workflow](prototype_flow.png)` here if you uploaded an image.)*
+[Workflow](prototype_flow.png)
 
 ## Key Design Principles & Guardrails
 - **Zero-Guessing & Citations:** Answers only from approved KB entries with `[KB-XXX]` references rather than inventing features, timelines, or policies.
